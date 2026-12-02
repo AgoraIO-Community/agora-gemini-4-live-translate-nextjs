@@ -63,7 +63,7 @@ Copy [`.env.local.example`](./.env.local.example) to `.env.local` and fill in:
 
 ## Dependency notes
 
-`agora-agents` is pinned to `2.16.0`. `agora-agents` 2.16.0 with `agora-token` 2.0.7 issues ConvoAI tokens that expire after 1 second, so `agora-token` is pinned to `2.0.6` in `package.json` and in the `pnpm-workspace.yaml` override. Remove both pins once you use `agora-agents` 2.16.1 or later.
+`agora-agents` is pinned to `2.16.1`.
 
 ## Run locally
 
@@ -109,7 +109,6 @@ Set `NEXT_PUBLIC_AGORA_APP_ID`, server-only `NEXT_AGORA_APP_CERTIFICATE`, and se
 
 ## Troubleshooting
 
-- **Agent disconnects right after starting:** check `agora-token` resolves to `2.0.6` (`pnpm why agora-token`). See [Dependency notes](#dependency-notes).
 - **`400 Unsupported translate_to language`:** use one of the codes listed under [Target languages](#target-languages).
 
 See [AGENTS.md](./AGENTS.md) and the [recipe contract](./docs/ai/RECIPE.md) for the request flow and extension points. Licensed under [MIT](./LICENSE).

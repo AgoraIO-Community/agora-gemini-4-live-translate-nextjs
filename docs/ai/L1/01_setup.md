@@ -32,7 +32,7 @@ agora project doctor --deep
 
 The agent UID is a constant in demo code. The model is fixed to `gemini-4-live-translate`; there is no greeting, so the agent waits for the user to speak. The pre-call UI shows a target-language select (allow-list, default `es`) and an echo toggle.
 
-`agora-agents` is installed from npm at the exact version `2.16.0`. `agora-token` is pinned to `2.0.6` (`package.json` and the `pnpm-workspace.yaml` override) because `agora-agents` 2.16.0 with `agora-token` 2.0.7 issues ConvoAI tokens that expire after 1 second. Remove the pin once `agora-agents` 2.16.1 or later is used.
+`agora-agents` is installed from npm at the exact version `2.16.1`.
 
 ## Primary Commands
 

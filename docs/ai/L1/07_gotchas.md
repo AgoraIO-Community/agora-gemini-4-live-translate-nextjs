@@ -25,7 +25,6 @@
 - The translate model has no thinking level; the route returns `400` for any `thinking_level`, and for a `model` other than `gemini-4-live-translate`.
 - The transcript labels user turns **Source** and agent turns **Translation** (`QuickstartTranscriptPanel`).
 - Stop is a separate stateless request. The SDK client-level `stopAgent(agentId)` does not reach Gemini 4 Live agents, so the stop route uses the SDK's `createPreviewRoute(client, [PreviewFeatures.Gemini])`. Do not hand-roll the host URL or `agora-feature` header.
-- `agora-token` is pinned to `2.0.6` to avoid 1-second ConvoAI token expiry with `agora-agents` 2.16.0. Remove the pin once `agora-agents` 2.16.1 or later is used.
 
 ## Frontend Lifecycle Pitfalls
 

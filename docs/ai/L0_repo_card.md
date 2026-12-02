@@ -1,6 +1,6 @@
 # agora-gemini-4-live-translate (Next.js) — Repo Card
 
-> Translate-only quickstart for the Gemini Live Translate model (`gemini-4-live-translate`): speak and hear it translated. The conversational model lives in the sibling quickstart `agora-gemini-4-live-nextjs`. Uses the published `agora-agents` 2.16.0 SDK.
+> Translate-only quickstart for the Gemini Live Translate model (`gemini-4-live-translate`): speak and hear it translated. The conversational model lives in the sibling quickstart `agora-gemini-4-live-nextjs`. Uses the published `agora-agents` 2.16.1 SDK.
 
 ## Identity
 

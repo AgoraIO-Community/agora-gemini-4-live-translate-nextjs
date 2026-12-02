@@ -24,7 +24,7 @@ stable_contracts:
 - Name: Gemini 4 Live Translate for Next.js
 - Derived from: `agora-gemini-mllm-nextjs`. The conversational sibling is [`agora-gemini-4-live-nextjs`](https://github.com/AgoraIO-Community/agora-gemini-4-live-nextjs).
 - Repository: https://github.com/AgoraIO-Community/agora-gemini-4-live-translate-nextjs
-- SDK: `agora-agents` 2.16.0 (npm).
+- SDK: `agora-agents` 2.16.1 (npm).
 
 This repo is a reusable quickstart sample for building browser live-translation experiences with Agora Conversational AI Engine and the Gemini Live Translate model, `gemini-4-live-translate`.
 
@@ -46,7 +46,6 @@ This base recipe provides a copyable browser live-translation starter with:
 ## Model Notes
 
 - The model follows the SDK's GA Gemini MLLM path: `advanced_features.enable_mllm` merged with `enable_rtm` (never `mllm.enable`, which suppresses RTM `message.metrics`), default URL `https://generativelanguage.googleapis.com`, default voice `Puck`, default audio scenario. The SDK selects the Agora endpoint and request headers from `mllm.params.model` alone. Do not hand-roll URLs, voices, or headers.
-- **Token pin.** `agora-agents` 2.16.0 with `agora-token` 2.0.7 issues ConvoAI tokens that expire after 1 second. This repo pins `agora-token` to `2.0.6` (`package.json` and the `pnpm-workspace.yaml` override). Remove the pin once `agora-agents` 2.16.1 or later is used.
 - `translate_to` is a vendor allow-list: `es fr ja pt zh ko hi ar de pt-BR pt-PT zh-CN zh-Hans cmn`. Other codes (for example `es-ES`, `en-US`, `ja-JP`, `de-DE`, `ko-KR`, `es-MX`, `spa`) close the session mid-stream with an opaque `1007`, so the route rejects them with `400`.
 - The model drops `system_instruction`, tools, and `media_resolution` while translating (a `1007` close is possible), so the route sends no prompt or greeting. It stays silent until the user speaks and ignores a prompt (it translates it instead).
 - There is no thinking level: the route rejects `thinking_level` with `400`. This demo does not send context updates.

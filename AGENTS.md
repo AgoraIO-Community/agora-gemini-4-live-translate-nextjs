@@ -29,7 +29,7 @@ The sections below (Start Here, Patterns, Anti-Patterns, etc.) remain the canoni
 - Messaging: `agora-rtm` for transcripts, agent state, metrics, and error events
 - Toolkit core: `agora-agent-client-toolkit` for `AgoraVoiceAI`, transcript helpers, and turn status
 - UI components: `agora-agent-uikit` for visualizer, transcript, and mic controls
-- Server SDK: `agora-agents` for managed agent session startup. Installed from npm at exact version `2.16.0`. Keep `agora-token` pinned to `2.0.6` (package.json and the `pnpm-workspace.yaml` override); `agora-agents` 2.16.0 with `agora-token` 2.0.7 issues ConvoAI tokens that expire after 1 second. Remove the pin once `agora-agents` 2.16.1 or later is used.
+- Server SDK: `agora-agents` for managed agent session startup. Installed from npm at exact version `2.16.1`.
 - API routes: token generation, agent invite, chat, and stop routes live in `app/api`
 - Agent config: translate-only. The route always uses `GeminiLiveModels.Live4Translate` (`gemini-4-live-translate`). The pre-call card shows a target-language select limited to the vendor allow-list (default `es`) and an echo toggle; the route sends them as `translateTo` -> `mllm.params.translate_to` and `echoTargetLanguage` -> `mllm.params.echo_target_language`. No greeting, no system prompt, no thinking level: an optional request `model` other than `gemini-4-live-translate`, or any `thinking_level`, returns 400. The model follows the SDK's GA Gemini MLLM path, so the SDK supplies `advanced_features.enable_mllm` (never `mllm.enable`, which suppresses RTM `message.metrics`), the default URL, `Puck` voice, and audio scenario, and picks the host and `agora-feature: gemini` header from the model name. GOOGLE_API_KEY is required.
 
