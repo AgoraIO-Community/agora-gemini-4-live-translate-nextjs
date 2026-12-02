@@ -1,6 +1,6 @@
 ---
 recipe_version: 0.1.0
-recipe_status: experimental
+recipe_status: stable
 extension_points:
   - api.routes
   - pipeline.providers
@@ -32,7 +32,7 @@ Build or run a Next.js app that translates speech live. The browser joins an Ago
 | Model | `gemini-4-live-translate` |
 | Data channel | RTM (transcripts, state, metrics, errors) |
 
-## Stack and prerequisites
+## Prerequisites
 
 - Node.js 22 or newer (`.nvmrc` says 24) and pnpm 10 or newer. The scripts refuse to run under npm or yarn.
 - Next.js 16 (App Router), React 19, TypeScript 5.
@@ -172,7 +172,7 @@ pnpm run verify:api
 pnpm run build
 ```
 
-`pnpm run verify` runs `doctor`, `lint`, `typecheck`, `verify:api` and `build` in order. `doctor` needs all three values set in `.env.local`. `verify:api` mocks the session start and makes no calls to Agora or Google. It checks request validation, the allow-list, the translate fields, the default URL and voice, and the stop route header.
+`pnpm run verify` runs `doctor`, `lint`, `typecheck`, `verify:api` and `build` in order. `doctor` needs all three values set in `.env.local`. `verify:api` mocks the session start and makes no calls to Agora or Google. It checks request validation, the allow-list, the translate fields, the join URL and `agora-feature` header on both routes, and the SDK default Gemini URL and voice.
 
 Success: every command exits 0. In the running app, the transcript shows a Source turn when you speak, a Translation turn follows, and you hear the translation in the target language.
 
@@ -180,7 +180,7 @@ Optional live check: `node --import tsx scripts/live-gemini-smoke.ts` starts and
 
 ## Gotchas
 
-- Only allow-listed `translate_to` codes work: `es`, `fr`, `ja`, `pt`, `zh`, `ko`, `hi`, `ar`, `de`, `pt-BR`, `pt-PT`, `zh-CN`, `zh-Hans`, `cmn`. Codes such as `es-ES`, `en-US` or `es-MX` start fine, then the vendor closes the session mid-stream with an opaque `1007`. The route rejects them up front.
+- Only codes in `TRANSLATE_TO_CODES` work (see `lib/gemini-translate.ts`). Codes such as `es-ES`, `en-US` or `es-MX` start fine, then the vendor closes the session mid-stream with an opaque `1007`. The route rejects them up front.
 - Do not add a prompt, greeting, tools or `media_resolution`. The model ignores a prompt (it translates it) and speaks no greeting. A translating session can close with `1007` on `instructions`, tools or `media_resolution`. The agent stays silent until the user speaks.
 - There is no thinking level, so `thinking_level` returns `400`.
 - `GOOGLE_API_KEY` is required. Without it the invite route returns `500`. Without the Agora variables, all three routes return `500`.
@@ -189,7 +189,7 @@ Optional live check: `node --import tsx scripts/live-gemini-smoke.ts` starts and
 - Keep `DEFAULT_AGENT_UID` the same in the invite route and the browser.
 - Keep the `isReady` guard in `components/ConversationComponent.tsx`. Removing it double-initializes join and microphone under React StrictMode. Do not call `client.leave()` or close the microphone track manually; the hooks own that cleanup.
 - Keep the remap of toolkit `uid="0"` to the local UID and keep `INTERRUPTED` turns in the message list. Otherwise user turns render as agent turns and the transcript may not open on the first interrupted turn.
-- Stop must go through the stop route's SDK helper. The client-level `stopAgent` does not reach these agents, so do not hand-roll the host or `agora-feature` header.
+- Stop must go through the stop route's SDK helper. The client-level `stopAgent` does not reach these agents, so do not hand-roll the host or `agora-feature` header. Use `createPreviewRoute(client, [PreviewFeatures.Gemini]).agents.stop`.
 - Keep `TRANSLATE_MODEL` in `lib/gemini-translate.ts` equal to `GeminiLiveModels.Live4Translate`; `verify:api` asserts this.
 
 ## Related docs

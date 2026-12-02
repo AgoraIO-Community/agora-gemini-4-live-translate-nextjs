@@ -23,19 +23,17 @@ Copy [`.env.local.example`](./.env.local.example) to `.env.local` and fill in:
 ```bash
 pnpm install
 test -f .env.local || cp .env.local.example .env.local
-# Fill in the three values in .env.local.
 pnpm dev
 ```
 
-Open the Local URL that Next.js prints, pick a target language, click Start Translating, and speak.
+Open the URL that `pnpm dev` prints, choose a target language, click Start Translating, and speak.
 
 ## How it works
 
 - The browser requests an RTC + RTM token from `/api/generate-agora-token` and joins the channel.
-- `POST /api/invite-agent` starts a `GeminiLive` agent with the translate model, using the `agora-agents` SDK.
-- The agent listens to your audio and speaks the translation into the channel. It stays silent until you talk and takes no prompt or greeting.
+- `POST /api/invite-agent` starts the translation agent.
+- The agent listens to your audio and speaks the translation into the channel. The agent takes no prompt or greeting.
 - Transcript events arrive over RTM and are shown as Source and Translation turns.
-- Session settings live in `app/api/invite-agent/route.ts`; model and language constants live in `lib/gemini-translate.ts`.
 
 ## Settings
 
@@ -44,7 +42,7 @@ Open the Local URL that Next.js prints, pick a target language, click Start Tran
 | `translate_to` | `es` | Target language. |
 | `echo_target_language` | `false` | Speak back speech that is already in the target language. |
 
-Supported `translate_to` codes: `es`, `fr`, `ja`, `pt`, `zh`, `ko`, `hi`, `ar`, `de`, `pt-BR`, `pt-PT`, `zh-CN`, `zh-Hans`, `cmn`. Other codes are rejected by the API.
+Supported `translate_to` codes: `es`, `fr`, `ja`, `pt`, `zh`, `ko`, `hi`, `ar`, `de`, `pt-BR`, `pt-PT`, `zh-CN`, `zh-Hans`, `cmn`. Other codes return a 400.
 
 ## Verify
 
@@ -55,7 +53,7 @@ pnpm run verify:api
 pnpm run build
 ```
 
-`pnpm run verify` runs these plus `pnpm run doctor`, which needs the values in `.env.local`. `verify:api` mocks the session start and makes no network calls to Agora or Google.
+`pnpm run verify` runs `pnpm run doctor` and then these. `doctor` needs the values in `.env.local`. `verify:api` mocks the session start and makes no network calls to Agora or Google.
 
 With valid credentials, `node --import tsx scripts/live-gemini-smoke.ts` starts real translate agents, confirms they are running, and stops them. This incurs usage.
 
@@ -63,4 +61,6 @@ With valid credentials, `node --import tsx scripts/live-gemini-smoke.ts` starts 
 
 Set the three environment variables in your host (for example Vercel), or build the included `Dockerfile`.
 
-See [AGENTS.md](./AGENTS.md) and the [recipe contract](./docs/ai/RECIPE.md) for the request flow and extension points. Licensed under [MIT](./LICENSE).
+See [AGENTS.md](./AGENTS.md) and [docs/ai/RECIPE.md](./docs/ai/RECIPE.md) for extension points.
+
+Licensed under [MIT](./LICENSE).
