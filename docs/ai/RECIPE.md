@@ -39,7 +39,7 @@ This repo is a reusable quickstart sample for building browser live-translation 
 This base recipe provides a copyable browser live-translation starter with:
 
 - browser RTC audio and RTM event transport
-- server-side token, invite, and stop routes; the optional custom LLM route is unused by this MLLM demo
+- server-side token, invite, and stop routes
 - one Gemini Live Translate MLLM provider (`gemini-4-live-translate`): speech in, translated speech out; no separate STT, LLM, or TTS stage
 - pre-call target-language select and echo toggle, plus in-call, Source/Translation transcript, metrics, and connection-status UI
 

@@ -51,10 +51,6 @@ Responses:
 - `{ "success": true, "state": "already-stopping" }` for idempotent stop state
 - `{ "error": string }` on failure
 
-### `POST /api/chat/completions`
-
-Optional SSE proxy path (not default runtime path). Requires `NEXT_LLM_API_KEY` and `NEXT_LLM_URL` when used.
-
 ## Event/Data Interfaces
 
 - RTM transcript, state, metrics, and error events consumed through the `AgoraVoiceAI` event emitter. The request sets `enable_metrics` and `enable_error_message`; metrics arrive only because the body enables MLLM with `advanced_features.enable_mllm` and has no `mllm.enable`.
