@@ -18,8 +18,8 @@ import {
 const agentUid = String(DEFAULT_AGENT_UID);
 
 // This recipe runs one model: gemini-4-live-translate (Live Translate).
-// It follows the GA Gemini MLLM path: the SDK sends the same body as
-// models/gemini-3.8-live (advanced_features.enable_mllm, never mllm.enable,
+// It follows the GA Gemini MLLM path: the request body is the SDK's GA Gemini
+// MLLM body (advanced_features.enable_mllm, never mllm.enable,
 // which suppresses RTM message.metrics; default URL and voice, default audio
 // scenario) and selects the right endpoint and request headers from the
 // model name alone. The route never sets a URL, voice, or header itself.
