@@ -1,4 +1,4 @@
-// Client-safe constants for the Gemini Live Translate EAP model.
+// Client-safe constants for the Gemini Live Translate model.
 // This module must not import `agora-agents` (server-only). The invite route
 // checks TRANSLATE_MODEL against `GeminiLiveModels.Live4Translate` from the SDK,
 // and `pnpm run verify:api` asserts that the two stay in sync.

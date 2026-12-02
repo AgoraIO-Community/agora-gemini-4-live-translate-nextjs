@@ -1,16 +1,16 @@
 # agora-gemini-4-live-translate (Next.js) — Repo Card
 
-> Translate-only quickstart for the Gemini Live Translate EAP model (`gemini-4-live-translate`): speak and hear it translated. Carved out of the combined Gemini EAP recipe; the conversational model lives in `agora-gemini-4-live-nextjs`. Uses an unpublished local `agora-agents` build until the SDK is published.
+> Translate-only quickstart for the Gemini Live Translate model (`gemini-4-live-translate`): speak and hear it translated. The conversational model lives in the sibling quickstart `agora-gemini-4-live-nextjs`. Uses the published `agora-agents` 2.16.0 SDK.
 
 ## Identity
 
 | Field | Value |
 | --- | --- |
-| Demo | `agora-gemini-4-live-translate-nextjs` (local SDK workspace) |
+| Demo | `agora-gemini-4-live-translate-nextjs` |
 | Type | `frontend-app` |
 | Language | TypeScript, Next.js 16 App Router, React 19 |
 | Deploy Target | Local Node.js dev server, Vercel |
-| Owner | Agora Conversational AI / DevEx |
+| Owner | Agora Community |
 | Recipe Role | base |
 | Recipe Version | 0.1.0 |
 | Recipe Status | experimental |

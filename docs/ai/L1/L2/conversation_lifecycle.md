@@ -45,7 +45,7 @@ Breaking this guard causes duplicate client/track/toolkit initialization pattern
 ## Teardown Sequence
 
 1. If `agentId` exists, call `POST /api/stop-conversation`.
-2. Stop route calls `createPreviewRoute(client, [PreviewFeatures.Gemini]).agents.stop(...)` (EAP agents live on the preview endpoint; client-level `stopAgent` routes to production) and treats already-stopping states as success.
+2. Stop route calls `createPreviewRoute(client, [PreviewFeatures.Gemini]).agents.stop(...)` (Gemini 4 Live agents live on a separate endpoint; client-level `stopAgent` does not reach it) and treats already-stopping states as success.
 3. Frontend logs out RTM client and clears RTM state.
 4. `showConversation` reset unmounts conversation view.
 5. `agora-rtc-react` hook ownership handles leave/unpublish/track cleanup after unmount.

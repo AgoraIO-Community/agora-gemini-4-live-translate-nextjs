@@ -1,5 +1,5 @@
 import type { RTMClient } from 'agora-rtm';
-import type { TranslateModel, TranslateToCode } from '@/lib/gemini-eap';
+import type { TranslateModel, TranslateToCode } from '@/lib/gemini-translate';
 
 export interface AgoraTokenData {
   token: string;

@@ -58,8 +58,8 @@ Bootstrap behavior:
 
 - `generate docs`: create `docs/ai/` tree when absent.
 - `update docs`: refresh after workflow/interface/security changes.
-- `test docs`: execute question-based validation and write `docs/ai/test-results.md`.
-- `fix docs`: close findings from `docs/ai/test-results.md` or a docs review.
+- `test docs`: execute question-based validation against the docs.
+- `fix docs`: close findings from a docs review.
 
 ## Workflow: Implement a Baseline Recipe Repo
 
@@ -88,7 +88,7 @@ Bootstrap behavior:
 ## Workflow: Enable BYOK Provider Path
 
 1. Uncomment relevant provider block in invite route.
-2. Add env vars to `.env.local` and `env.local.example`.
+2. Add env vars to `.env.local` and `.env.local.example`.
 3. Keep default no-key path intact for baseline quickstart behavior.
 4. Document changes in README environment section.
 5. Re-run `pnpm run verify` before shipping.

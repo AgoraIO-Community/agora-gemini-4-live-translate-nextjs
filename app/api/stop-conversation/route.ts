@@ -42,9 +42,9 @@ export async function POST(request: Request) {
       );
     }
 
-    // A stateless stop must use the same preview host and gate as start.
-    // Gemini Live EAP sessions run behind `agora-feature: gemini`; the SDK's
-    // createPreviewRoute supplies the host and header.
+    // A stateless stop must reach the same endpoint the agent was started on.
+    // The SDK's createPreviewRoute supplies the matching host and header for
+    // Gemini 4 Live agents.
     const client = new AgoraClient({
       area: Area.US,
       appId,

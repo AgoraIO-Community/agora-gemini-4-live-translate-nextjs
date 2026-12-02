@@ -24,8 +24,8 @@
 - A translating session also closes with `1007` on `system_instruction`, tools, or `media_resolution`; the extension omits them, so prompts/tools would silently do nothing. A `greeting_message` is not spoken either (live-tested), so the route sends neither.
 - The translate model has no thinking level; the route returns `400` for any `thinking_level`, and for a `model` other than `gemini-4-live-translate`.
 - The transcript labels user turns **Source** and agent turns **Translation** (`QuickstartTranscriptPanel`).
-- Stop is a separate stateless request. The SDK client-level `stopAgent(agentId)` routes to production and cannot stop an EAP agent, so the stop route uses the SDK's `createPreviewRoute(client, [PreviewFeatures.Gemini])`. Do not hand-roll the preview URL or `agora-feature` header.
-- `agora-agents` is a `file:` snapshot of the local preview SDK; after an SDK rebuild, run `pnpm install --force` or the demo keeps the old `dist/`.
+- Stop is a separate stateless request. The SDK client-level `stopAgent(agentId)` does not reach Gemini 4 Live agents, so the stop route uses the SDK's `createPreviewRoute(client, [PreviewFeatures.Gemini])`. Do not hand-roll the host URL or `agora-feature` header.
+- `agora-token` is pinned to `2.0.6` to avoid 1-second ConvoAI token expiry with `agora-agents` 2.16.0. Remove the pin once `agora-agents` 2.16.1 or later is used.
 
 ## Frontend Lifecycle Pitfalls
 

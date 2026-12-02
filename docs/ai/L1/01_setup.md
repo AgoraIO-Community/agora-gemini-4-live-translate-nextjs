@@ -32,7 +32,7 @@ agora project doctor --deep
 
 The agent UID is a constant in demo code. The model is fixed to `gemini-4-live-translate`; there is no greeting, so the agent waits for the user to speak. The pre-call UI shows a target-language select (allow-list, default `es`) and an echo toggle.
 
-`agora-agents` resolves to the local preview SDK worktree (`file:../../agora-agents-ts`). Build it with `pnpm build` there before `pnpm install`; after SDK rebuilds run `pnpm install --force`. This is temporary until the SDK is published.
+`agora-agents` is installed from npm at the exact version `2.16.0`. `agora-token` is pinned to `2.0.6` (`package.json` and the `pnpm-workspace.yaml` override) because `agora-agents` 2.16.0 with `agora-token` 2.0.7 issues ConvoAI tokens that expire after 1 second. Remove the pin once `agora-agents` 2.16.1 or later is used.
 
 ## Primary Commands
 
@@ -102,7 +102,7 @@ Vercel:
 When setup docs/config change:
 
 1. Update `README.md` environment/commands sections.
-2. Update `env.local.example` if variable set changes.
+2. Update `.env.local.example` if variable set changes.
 3. Update `docs/ai/L1/01_setup.md` and `L0_repo_card.md` `Last Reviewed`.
 4. Run at least `pnpm run typecheck` and `pnpm run verify:api`.
 

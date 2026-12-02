@@ -10,7 +10,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: 'Speak and hear it translated | Agora',
   description:
-    "Next.js quickstart: live speech translation with the Gemini 4 Live Translate EAP model on Agora's Conversational AI Engine, with source and translated transcripts—API routes in one repo.",
+    "Next.js quickstart: live speech translation with the Gemini 4 Live Translate model on Agora's Conversational AI Engine, with source and translated transcripts—API routes in one repo.",
   icons: {
     icon: [
       { url: '/favicon.ico' },

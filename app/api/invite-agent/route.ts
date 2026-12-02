@@ -12,16 +12,16 @@ import {
   DEFAULT_TRANSLATE_TO,
   TRANSLATE_MODEL,
   isTranslateToCode,
-} from '@/lib/gemini-eap';
+} from '@/lib/gemini-translate';
 
 // agentUid identifies the AI in the RTC channel — must match the client default.
 const agentUid = String(DEFAULT_AGENT_UID);
 
-// This recipe runs one model: gemini-4-live-translate (Live Translate, EAP).
+// This recipe runs one model: gemini-4-live-translate (Live Translate).
 // It follows the GA Gemini MLLM path: the SDK sends the same body as
 // models/gemini-3.8-live (advanced_features.enable_mllm, never mllm.enable,
 // which suppresses RTM message.metrics; default URL and voice, default audio
-// scenario) and picks the EAP endpoint (`agora-feature: gemini`) from the
+// scenario) and selects the right endpoint and request headers from the
 // model name alone. The route never sets a URL, voice, or header itself.
 const MODEL = GeminiLiveModels.Live4Translate;
 
@@ -79,8 +79,8 @@ export async function POST(request: NextRequest) {
 
     // --- 2. Build and start the agent ---
 
-    // AgentSession detects the Gemini Live EAP model and pins the EAP
-    // route and `agora-feature: gemini` gate automatically.
+    // AgentSession detects the Gemini 4 Live model and selects the right
+    // endpoint and request headers automatically.
     // area: change to Area.EU or Area.AP for European or Asia-Pacific deployments.
     const client = new AgoraClient({
       area: Area.US,
@@ -89,14 +89,12 @@ export async function POST(request: NextRequest) {
     });
 
     // Pipeline: one Gemini Live Translate MLLM (speech in, translated speech
-    // out) via the EAP endpoint. The request is the SDK's GA Gemini MLLM body
-    // plus RTM, the metrics and error parameters, the transcribe flags, and the
+    // out). The request is the SDK's GA Gemini MLLM body plus RTM, the metrics and error parameters, the transcribe flags, and the
     // two Live Translate params (`translate_to`, `echo_target_language`).
     //
-    // No system prompt and no greeting. Live-tested on the preview host:
-    // the translate model never speaks a greeting (it stays silent until the
-    // user talks) and ignores the prompt (it translates it instead). The SDK
-    // EAP guide also warns that a translating session can close with a Gemini
+    // No system prompt and no greeting. The translate model never speaks a
+    // greeting (it stays silent until the user talks) and ignores a prompt (it
+    // translates it instead). A translating session can close with a Gemini
     // 1007 on `instructions`, `tools`, or `media_resolution`.
     const agent = new Agent({
       client,

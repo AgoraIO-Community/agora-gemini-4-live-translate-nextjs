@@ -13,7 +13,7 @@
 - Keep `NEXT_AGORA_APP_CERTIFICATE` server-side only.
 - Do not expose BYOK provider API keys to client bundles.
 - Store secrets in `.env.local` for dev and deployment secret store in Vercel.
-- `env.local.example` documents expected keys without real values.
+- `.env.local.example` documents expected keys without real values.
 
 ## Token Security Model
 
@@ -70,14 +70,14 @@
 - `NEXT_PUBLIC_AGORA_APP_ID` set for all required environments.
 - `NEXT_AGORA_APP_CERTIFICATE` set as server-side secret only.
 - Optional BYOK keys set only when related provider block is enabled.
-- Preview environments use non-production credentials.
+- Use separate credentials for non-production deployments.
 
 ## Security-Relevant Files
 
 - `app/api/generate-agora-token/route.ts`
 - `app/api/invite-agent/route.ts`
 - `app/api/stop-conversation/route.ts`
-- `env.local.example`
+- `.env.local.example`
 - `README.md` environment section
 
 ## Audit Trigger Events

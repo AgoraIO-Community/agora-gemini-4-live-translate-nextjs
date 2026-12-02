@@ -6,5 +6,8 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
 
+minimumReleaseAgeExclude:
+  - agora-agents@2.16.0
+
 overrides:
   agora-token: 2.0.6

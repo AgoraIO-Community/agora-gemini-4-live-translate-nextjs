@@ -1,6 +1,6 @@
 # Agent Development Guide
 
-This guide is for coding agents making changes in `agora-gemini-4-live-translate-nextjs`, a translate-only quickstart for `gemini-4-live-translate` (Live Translate, EAP). The conversational counterpart (`gemini-4-live`) is `agora-gemini-4-live-nextjs`.
+This guide is for coding agents making changes in `agora-gemini-4-live-translate-nextjs`, a translate-only quickstart for `gemini-4-live-translate` (Live Translate). The conversational counterpart (`gemini-4-live`) is `agora-gemini-4-live-nextjs`.
 
 ## How to Load
 
@@ -29,9 +29,9 @@ The sections below (Start Here, Patterns, Anti-Patterns, etc.) remain the canoni
 - Messaging: `agora-rtm` for transcripts, agent state, metrics, and error events
 - Toolkit core: `agora-agent-client-toolkit` for `AgoraVoiceAI`, transcript helpers, and turn status
 - UI components: `agora-agent-uikit` for visualizer, transcript, and mic controls
-- Server SDK: `agora-agents` for managed agent session startup. **Temporary:** wired to the unpublished local `preview-gemini-eap` worktree via `"agora-agents": "file:../../agora-agents-ts"` until the SDK is published; run `pnpm install --force` after rebuilding the SDK. CI, Docker, and Vercel cannot resolve this path.
+- Server SDK: `agora-agents` for managed agent session startup. Installed from npm at exact version `2.16.0`. Keep `agora-token` pinned to `2.0.6` (package.json and the `pnpm-workspace.yaml` override); `agora-agents` 2.16.0 with `agora-token` 2.0.7 issues ConvoAI tokens that expire after 1 second. Remove the pin once `agora-agents` 2.16.1 or later is used.
 - API routes: token generation, agent invite, chat, and stop routes live in `app/api`
-- Agent config: translate-only. The route always uses `GeminiLiveModels.Live4Translate` (`gemini-4-live-translate`). The pre-call card shows a target-language select limited to the vendor allow-list (default `es`) and an echo toggle; the route sends them as `translateTo` -> `mllm.params.translate_to` and `echoTargetLanguage` -> `mllm.params.echo_target_language`. No greeting, no system prompt, no thinking level: an optional request `model` other than `gemini-4-live-translate`, or any `thinking_level`, returns 400. The model follows the SDK's GA Gemini MLLM path, so the SDK supplies `advanced_features.enable_mllm` (never `mllm.enable`, which suppresses RTM `message.metrics`), the default URL, `Puck` voice, and audio scenario, and picks the EAP route and `agora-feature: gemini` from the model name. GOOGLE_API_KEY is required.
+- Agent config: translate-only. The route always uses `GeminiLiveModels.Live4Translate` (`gemini-4-live-translate`). The pre-call card shows a target-language select limited to the vendor allow-list (default `es`) and an echo toggle; the route sends them as `translateTo` -> `mllm.params.translate_to` and `echoTargetLanguage` -> `mllm.params.echo_target_language`. No greeting, no system prompt, no thinking level: an optional request `model` other than `gemini-4-live-translate`, or any `thinking_level`, returns 400. The model follows the SDK's GA Gemini MLLM path, so the SDK supplies `advanced_features.enable_mllm` (never `mllm.enable`, which suppresses RTM `message.metrics`), the default URL, `Puck` voice, and audio scenario, and picks the host and `agora-feature: gemini` header from the model name. GOOGLE_API_KEY is required.
 
 ## Supported Modes
 
@@ -66,10 +66,10 @@ The sections below (Start Here, Patterns, Anti-Patterns, etc.) remain the canoni
 - `components/QuickstartPipelineMetrics.tsx`: per-stage latency chips from `AGENT_METRICS`.
 - `components/QuickstartTranscriptPanel.tsx`: live transcript rail; user turns are labeled Source, agent turns Translation.
 - `lib/agora.ts`: shared agent UID defaults.
-- `lib/gemini-eap.ts`: client-safe `TRANSLATE_MODEL` ID and the `translate_to` allow-list (must not import `agora-agents`).
+- `lib/gemini-translate.ts`: client-safe `TRANSLATE_MODEL` ID and the `translate_to` allow-list (must not import `agora-agents`).
 - `components/TranslateOptions.tsx`: target-language select and echo toggle.
 - `lib/conversation.ts`: transcript normalization and visualizer state mapping.
-- `env.local.example`: local environment template.
+- `.env.local.example`: local environment template.
 - `scripts/verify-api-contracts.ts`: route contract verification.
 
 ## Patterns
@@ -132,7 +132,7 @@ useEffect(() => {
 - Keep token generation on `RtcTokenBuilder.buildTokenWithRtm`.
 - Keep transcript UID remapping aligned with the toolkit sentinel behavior.
 - Require GOOGLE_API_KEY for Gemini MLLM sessions.
-- Never hand-roll preview URLs, voices, or `agora-feature` headers; let the SDK route EAP models.
+- Never hand-roll host URLs, voices, or `agora-feature` headers; let the SDK route Gemini 4 Live models.
 - Validate `translate_to` server-side against the allow-list. Reject `thinking_level` and any `model` other than `gemini-4-live-translate` with 400.
 - Keep README, AGENTS, and `docs/ai/` aligned with implementation changes.
 
@@ -177,7 +177,7 @@ pnpm run build
 - Do not set `reactStrictMode: false` as a workaround.
 - Do not add extra keys to the `/join` body (`idle_timeout`, `enable_tools`, `turn_detection`), and do not override the SDK defaults (`advanced_features.enable_mllm`, URL, voice, `audio_scenario`) and never add `mllm.enable` (it stops RTM `message.metrics` from arriving); the only additions kept are RTM, the `transcribe_*` flags, `enable_metrics`/`enable_error_message` (same as the original recipe), and the two Live Translate params. `asr`, `llm`, and `tts` must never appear.
 - Do not replace `RtcTokenBuilder.buildTokenWithRtm` with an RTC-only token builder.
-- Do not hide SDK requirements only in `CLAUDE.md`; all agent-facing guidance belongs in `AGENTS.md`.
+- All agent-facing guidance belongs in `AGENTS.md`.
 - Do not send locale-style `translate_to` codes such as `es-ES`, `en-US`, or `es-MX`; the vendor closes the session mid-stream with an opaque `1007`.
 - Do not send `thinking_level`, a prompt, a greeting, or tools; translating sessions drop or reject them (a `1007` close is possible), and a greeting is never spoken.
 
@@ -210,8 +210,7 @@ Before finishing a change:
 
 ### General rules
 
-- **No AI tool names** — never mention claude, cursor, copilot, cody, aider, gemini, codex, chatgpt, or gpt-3/4 in commit messages or PR descriptions.
-- **No Co-Authored-By trailers** — omit AI attribution lines.
+- **No AI tool names or attribution trailers** in commit messages or PR descriptions.
 - **No `--no-verify`** — let git hooks run normally.
 - **No git config changes** — do not modify `user.name` or `user.email`.
 
@@ -221,7 +220,7 @@ Before finishing a change:
 | --------------- | ------------------------------------------------------------ |
 | generate docs   | No `docs/ai/` directory exists yet                           |
 | update docs     | Code changed since the `Last Reviewed` date in L0            |
-| test docs       | Verify docs give agents the right context (writes `docs/ai/test-results.md`) |
+| test docs       | Verify docs give agents the right context  |
 | fix docs        | Close findings from a docs review or test run                |
 
 The generator and tester live in the [AgoraIO-Community/ai-devkit](https://github.com/AgoraIO-Community/ai-devkit) skill set. See the [progressive disclosure standard](https://github.com/AgoraIO-Community/ai-devkit/blob/main/docs/progressive-disclosure-standard.md) for the full specification.

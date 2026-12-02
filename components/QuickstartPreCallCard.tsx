@@ -3,7 +3,7 @@
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TranslateOptions } from './TranslateOptions';
-import type { TranslateToCode } from '@/lib/gemini-eap';
+import type { TranslateToCode } from '@/lib/gemini-translate';
 
 type QuickstartPreCallCardProps = {
   isLoading: boolean;

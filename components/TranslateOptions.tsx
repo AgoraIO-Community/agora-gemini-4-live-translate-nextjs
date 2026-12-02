@@ -4,7 +4,7 @@ import {
   TRANSLATE_TO_CODES,
   TRANSLATE_TO_LABELS,
   type TranslateToCode,
-} from '@/lib/gemini-eap';
+} from '@/lib/gemini-translate';
 
 export function TranslateOptions({
   translateTo,

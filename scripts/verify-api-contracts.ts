@@ -1,5 +1,5 @@
 import { GEMINI_EAP_MLLM_MODELS, GeminiLiveModels } from 'agora-agents';
-import { TRANSLATE_MODEL, TRANSLATE_TO_CODES } from '../lib/gemini-eap';
+import { TRANSLATE_MODEL, TRANSLATE_TO_CODES } from '../lib/gemini-translate';
 import { RtcTokenBuilder } from 'agora-token';
 import { NextRequest } from 'next/server';
 
@@ -338,11 +338,11 @@ async function verifyInviteAgentValidation() {
   );
 }
 
-function verifyEapConstantsMatchSdk() {
+function verifyTranslateConstantsMatchSdk() {
   assert(TRANSLATE_MODEL === GeminiLiveModels.Live4Translate, 'gemini-4-live-translate ID should match the SDK');
   assert(
     GEMINI_EAP_MLLM_MODELS.has(TRANSLATE_MODEL),
-    'gemini-4-live-translate should be one of the SDK Gemini Live EAP models',
+    'gemini-4-live-translate should be one of the SDK Gemini Live Translate models',
   );
   assert(
     JSON.stringify(TRANSLATE_TO_CODES) === JSON.stringify(['es', 'fr', 'ja', 'pt', 'zh', 'ko', 'hi', 'ar', 'de', 'pt-BR', 'pt-PT', 'zh-CN', 'zh-Hans', 'cmn']),
@@ -537,11 +537,11 @@ async function verifyStopConversationSuccess() {
       stopUrl.startsWith(`${PREVIEW_BASE}/v2/projects/`) &&
         !stopUrl.includes('/preview/api/') &&
         stopUrl.endsWith('/agents/mock-agent-id/leave'),
-      'POST /api/stop-conversation should use the new preview host for the requested agent',
+      'POST /api/stop-conversation should use the Gemini 4 Live host from the SDK for the requested agent',
     );
     assert(
       featureHeader === 'gemini',
-      'POST /api/stop-conversation should send the Gemini Live EAP feature header',
+      'POST /api/stop-conversation should send the Gemini feature header',
     );
     assert(
       authorization.startsWith('agora token='),
@@ -558,7 +558,7 @@ async function main() {
   await verifyChatCompletionsMissingEnv();
   await verifyChatCompletionsInvalidJson();
   await verifyChatCompletionsSseDone();
-  verifyEapConstantsMatchSdk();
+  verifyTranslateConstantsMatchSdk();
   await verifyInviteAgentValidation();
   await verifyInviteAgentSuccess();
   await verifyStopConversationValidation();

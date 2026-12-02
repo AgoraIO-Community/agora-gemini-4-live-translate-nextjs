@@ -7,7 +7,7 @@
 ```text
 app/                 Next.js routes + API handlers
 components/          Client UI and RTC/RTM lifecycle
-lib/                 Shared constants (incl. gemini-eap.ts model/language lists) and transcript helpers
+lib/                 Shared constants (incl. gemini-translate.ts model/language lists) and transcript helpers
 scripts/             Verification and doctor helpers
 docs/                Human-oriented guides
 docs/ai/             Progressive disclosure docs (this system)
@@ -44,7 +44,7 @@ types/               Shared TypeScript route/component contracts
 
 ## Fast File Lookup
 
-- Change target languages / model ID constant -> `lib/gemini-eap.ts`.
+- Change target languages / model ID constant -> `lib/gemini-translate.ts`.
 - Change translate params / session options -> `app/api/invite-agent/route.ts`.
 - Change the target-language picker / echo toggle -> `components/TranslateOptions.tsx`.
 - Change token policy/channel naming -> `app/api/generate-agora-token/route.ts`.

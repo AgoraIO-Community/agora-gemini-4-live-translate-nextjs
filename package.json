@@ -1,7 +1,7 @@
 {
   "name": "agora-gemini-4-live-translate-nextjs",
   "version": "0.1.0",
-  "description": "Next.js quickstart for live speech translation with the Gemini 4 Live Translate EAP model (gemini-4-live-translate)",
+  "description": "Next.js quickstart for live speech translation with the Gemini 4 Live Translate model (gemini-4-live-translate)",
   "private": true,
   "engines": {
     "node": ">=22"
@@ -23,7 +23,7 @@
     "@radix-ui/react-dropdown-menu": "^2.1.4",
     "@radix-ui/react-slot": "^1.1.1",
     "agora-agent-client-toolkit": "2.10.0",
-    "agora-agents": "file:../../agora-agents-ts",
+    "agora-agents": "2.16.0",
     "agora-agent-uikit": "1.1.0",
     "agora-rtc-react": "^2.5.1",
     "agora-rtc-sdk-ng": "^4.24.3",

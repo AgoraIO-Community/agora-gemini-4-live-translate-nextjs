@@ -12,7 +12,7 @@ The model is fixed to `GeminiLiveModels.Live4Translate` (`gemini-4-live-translat
 It follows the SDK's GA Gemini MLLM path: the SDK supplies
 `advanced_features.enable_mllm` (never `mllm.enable`), the URL
 (`https://generativelanguage.googleapis.com`), the `Puck` voice, the default
-`audio_scenario`, and picks the EAP host and `agora-feature: gemini` from the
+`audio_scenario`, and picks the host and `agora-feature: gemini` header from the
 model name; the route sets none of them.
 
 - `translateTo` (allow-list, default `es`) and `echoTargetLanguage` (default
@@ -22,7 +22,7 @@ model name; the route sets none of them.
   greeting and translated a prompt instead of following it.
 - A `model` other than `gemini-4-live-translate`, any `thinking_level`, a
   non-boolean `echo_target_language`, or a `translate_to` outside the allow-list
-  in `lib/gemini-eap.ts` returns `400`. Off-list codes would otherwise close
+  in `lib/gemini-translate.ts` returns `400`. Off-list codes would otherwise close
   the session mid-stream with an opaque `1007`.
 
 The route uses `DEFAULT_AGENT_UID`, shared with the browser client. It sends
@@ -43,8 +43,7 @@ apart from the model:
   `language_codes`, `turn_detection`, `failure_message`, `enable_tools`.
   `audio_scenario` and `enable_mllm` are SDK defaults, not recipe additions.
 - No `mllm.enable`. When it is in the body, alone or alongside `enable_mllm`,
-  RTM `message.metrics` never arrive (live A/B tested on production and the
-  preview host), so the latency chips stay empty. The SDK never sends it.
+  RTM `message.metrics` never arrive (live A/B tested), so the latency chips stay empty. The SDK never sends it.
 
 The session binds to the
 requester's RTC channel; `/api/stop-conversation` stops it by agent ID through

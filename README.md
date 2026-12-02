@@ -4,9 +4,9 @@ Speak and hear it translated. A browser demo of live speech translation with the
 
 One `GeminiLive` provider handles audio in and translated audio out end to end; there is no separate STT, LLM, or TTS stage.
 
-> **EAP only.** `gemini-4-live-translate` is an early-access model. It runs only on Agora's EAP host, gated by the `agora-feature: gemini` header. The `agora-agents` SDK picks that host and adds the header from the model name, so this demo never sets a URL or header itself. Model behavior, language support, and routing can change without notice. The demo also depends on an **unpublished** build of the `agora-agents` TypeScript SDK (see [Local SDK dependency](#local-sdk-dependency-temporary)).
+> The `agora-agents` SDK routes `gemini-4-live-translate` to the right Agora endpoint and adds the required request headers from the model name, so this demo never sets a host URL or header itself. Language support and model behavior are controlled by Google and can change.
 
-Looking for a voice assistant that answers you, rather than translating? Use the conversational quickstart, [`agora-gemini-4-live-nextjs`](https://github.com/AgoraIO-Conversational-AI/agora-gemini-4-live-nextjs) (`gemini-4-live`).
+Looking for a voice assistant that answers you, rather than translating? Use the conversational quickstart, [`agora-gemini-4-live-nextjs`](https://github.com/AgoraIO-Community/agora-gemini-4-live-nextjs) (`gemini-4-live`).
 
 ## How it works
 
@@ -15,7 +15,7 @@ Looking for a voice assistant that answers you, rather than translating? Use the
 3. The route starts a `GeminiLive` agent with `model: gemini-4-live-translate`, `translateTo`, and `echoTargetLanguage`.
 4. You speak. The agent speaks the translation. The transcript labels your turns **Source** and the agent's turns **Translation**.
 
-There is no greeting and no system prompt. Live-tested on the preview host: the translate model never speaks a greeting (it stays silent until you talk) and ignores a prompt (it translates it). The SDK EAP guide also warns that a translating session can close with a Gemini `1007` on `instructions`, `tools`, or `media_resolution`. There is no thinking level either.
+There is no greeting and no system prompt. The translate model never speaks a greeting (it stays silent until you talk) and ignores a prompt (it translates it). A translating session can close with a Gemini `1007` on `instructions`, `tools`, or `media_resolution`. There is no thinking level either.
 
 ## Parameters
 
@@ -47,33 +47,31 @@ Codes such as `es-ES`, `en-US`, `ja-JP`, `de-DE`, `ko-KR`, `es-MX`, and `spa` ar
 
 ## Requirements
 
-- Node.js 22+ and pnpm.
-- Agora App ID, App Certificate, and a Google API key with Gemini Live EAP access.
-- A local checkout of the `agora-agents` TypeScript SDK on the `preview-gemini-eap` branch, built (`pnpm build`), at `../../agora-agents-ts` relative to this folder.
+- Node.js 22+ and pnpm 10+.
+- An Agora project with an App ID and App Certificate ([Agora Console](https://console.agora.io)).
+- A Google API key with Gemini Live access.
 
-## Local SDK dependency (temporary)
+## Environment variables
 
-`package.json` points `agora-agents` at the local preview worktree:
+Copy [`.env.local.example`](./.env.local.example) to `.env.local` and fill in:
 
-```json
-"agora-agents": "file:../../agora-agents-ts"
-```
+| Variable | Scope | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_AGORA_APP_ID` | client + server | Agora App ID. |
+| `NEXT_AGORA_APP_CERTIFICATE` | server only | Agora App Certificate. |
+| `GOOGLE_API_KEY` | server only | Google API key for Gemini Live. |
 
-This is temporary until an SDK release with `GeminiLiveModels.Live4Translate` is published to npm. Then replace it with that version and run `pnpm install`.
+## Dependency notes
 
-While the `file:` dependency is in place:
-
-- pnpm copies a snapshot of the SDK. After rebuilding the SDK, run `pnpm install --force` here to pick up the new `dist/`.
-- CI (`.github/workflows/ci.yml`), the Dockerfile, and Vercel cannot resolve the path, because it sits outside this repo. Deploy only after switching to the published SDK.
+`agora-agents` is pinned to `2.16.0`. `agora-agents` 2.16.0 with `agora-token` 2.0.7 issues ConvoAI tokens that expire after 1 second, so `agora-token` is pinned to `2.0.6` in `package.json` and in the `pnpm-workspace.yaml` override. Remove both pins once you use `agora-agents` 2.16.1 or later.
 
 ## Run locally
 
 Run these commands from this folder:
 
 ```bash
-(cd ../../agora-agents-ts && pnpm build)   # only if dist/ is missing or stale
 pnpm install
-test -f .env.local || cp env.local.example .env.local
+test -f .env.local || cp .env.local.example .env.local
 # Fill NEXT_PUBLIC_AGORA_APP_ID, NEXT_AGORA_APP_CERTIFICATE, and GOOGLE_API_KEY in .env.local.
 pnpm dev
 ```
@@ -82,7 +80,7 @@ Next.js chooses an available port; open the Local URL it prints. Pick a target l
 
 ### Request shape
 
-`/api/invite-agent` sends the SDK's GA Gemini MLLM `/join` body to the EAP host (`https://us-west-1-preview.ai.agora.io/api/conversational-ai-agent`) with `agora-feature: gemini`. `asr`, `llm`, and `tts` never appear.
+`/api/invite-agent` sends the SDK's GA Gemini MLLM `/join` body to the Agora Conversational AI Engine; the SDK picks the endpoint and headers for the model. `asr`, `llm`, and `tts` never appear.
 
 - `properties`: `advanced_features: { enable_mllm: true, enable_rtm: true }`, `agent_rtc_uid`, `channel`, `mllm`, `parameters: { audio_scenario: "default", data_channel: "rtm", enable_metrics: true, enable_error_message: true }`, `remote_rtc_uids`, `token`.
 - `mllm`: `vendor: "gemini"`, `url: "https://generativelanguage.googleapis.com"`, `api_key`, `params`. No `greeting_message`.
@@ -90,7 +88,7 @@ Next.js chooses an available port; open the Local URL it prints. Pick a target l
 
 The URL, voice, `advanced_features.enable_mllm`, and `audio_scenario` are SDK defaults. RTM, the two `transcribe_*` flags (the only source of transcript events for an MLLM), and `enable_metrics` / `enable_error_message` feed the transcript, latency chips, and error panel. `pnpm run verify:api` asserts the exact key sets. There is no `mllm.enable`: with it in the body, RTM `message.metrics` never arrive.
 
-Session settings live in `app/api/invite-agent/route.ts`; client-safe model and language constants live in `lib/gemini-eap.ts`.
+Session settings live in `app/api/invite-agent/route.ts`; client-safe model and language constants live in `lib/gemini-translate.ts`.
 
 ## Verify
 
@@ -107,6 +105,11 @@ With valid credentials, `node --import tsx scripts/live-gemini-smoke.ts` starts 
 
 ## Deploy
 
-Deploy only after switching to a published `agora-agents` release. Set `NEXT_PUBLIC_AGORA_APP_ID`, server-only `NEXT_AGORA_APP_CERTIFICATE`, and server-only `GOOGLE_API_KEY`.
+Set `NEXT_PUBLIC_AGORA_APP_ID`, server-only `NEXT_AGORA_APP_CERTIFICATE`, and server-only `GOOGLE_API_KEY` in your host (for example Vercel), or build the included `Dockerfile`.
+
+## Troubleshooting
+
+- **Agent disconnects right after starting:** check `agora-token` resolves to `2.0.6` (`pnpm why agora-token`). See [Dependency notes](#dependency-notes).
+- **`400 Unsupported translate_to language`:** use one of the codes listed under [Target languages](#target-languages).
 
 See [AGENTS.md](./AGENTS.md) and the [recipe contract](./docs/ai/RECIPE.md) for the request flow and extension points. Licensed under [MIT](./LICENSE).

@@ -16,7 +16,7 @@ import { QuickstartPreCallCard } from './QuickstartPreCallCard';
 import {
   DEFAULT_TRANSLATE_TO,
   type TranslateToCode,
-} from '@/lib/gemini-eap';
+} from '@/lib/gemini-translate';
 
 // Dynamically import the ConversationComponent with ssr disabled
 const ConversationComponent = dynamic(() => import('./ConversationComponent'), {

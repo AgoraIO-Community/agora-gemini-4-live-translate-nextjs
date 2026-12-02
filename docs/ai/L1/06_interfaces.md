@@ -38,8 +38,7 @@ other than `gemini-4-live-translate` returns `400`. Any `thinking_level` returns
 `400` (`thinking_level is not supported by gemini-4-live-translate`).
 `translate_to` must be one of `es fr ja pt zh ko hi ar de pt-BR pt-PT zh-CN
 zh-Hans cmn` (default `es`); `echo_target_language` is a boolean (default
-`false`). The SDK routes the EAP model to the
-EAP endpoint with `agora-feature: gemini`. Validation failures return `400`;
+`false`). The SDK selects the endpoint and request headers for the model. Validation failures return `400`;
 server failures return `500`.
 
 ### `POST /api/stop-conversation`
@@ -78,7 +77,7 @@ The target language and echo flag are selected in the pre-call UI.
 
 ## Test Coverage for Interfaces
 
-- `scripts/verify-api-contracts.ts` asserts token generation, input validation, env failures, SSE framing cases, and the `model`/`thinking_level` 400s, and the exact translate `/join` key sets (EAP host, `agora-feature: gemini`, no `asr`/`llm`/`tts`).
+- `scripts/verify-api-contracts.ts` asserts token generation, input validation, env failures, SSE framing cases, and the `model`/`thinking_level` 400s, and the exact translate `/join` key sets (Gemini 4 Live host and `agora-feature: gemini` header, no `asr`/`llm`/`tts`).
 
 ## Shared Client-Side Interfaces
 
