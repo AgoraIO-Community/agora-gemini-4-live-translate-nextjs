@@ -22,16 +22,15 @@ stable_contracts:
 
 - Slug: `agora-gemini-4-live-translate-nextjs`
 - Name: Gemini 4 Live Translate for Next.js
-- Related: see the conversational quickstart at https://github.com/AgoraIO-Community/agora-gemini-mllm-nextjs.
 - Repository: https://github.com/AgoraIO-Community/agora-gemini-4-live-translate-nextjs
 - SDK: `agora-agents` 2.16.1 (npm).
 
-This repo is a reusable quickstart sample for building browser live-translation experiences with Agora Conversational AI Engine and the Gemini Live Translate model, `gemini-4-live-translate`.
+This repo is a copyable quickstart for browser live translation with Agora Conversational AI Engine and the Gemini Live Translate model, `gemini-4-live-translate`.
 
 ## Recipe Role
 
 - Role: `base` quickstart recipe.
-- Target audience: developers trying Gemini Live Translate in a production-style Next.js app.
+- Audience: developers trying Gemini Live Translate in a Next.js app.
 - Reuse model: clone, bind project, run, then customize the target-language list, echo default, or UI.
 
 ## Recipe Scope
@@ -40,7 +39,7 @@ This base recipe provides a copyable browser live-translation starter with:
 
 - browser RTC audio and RTM event transport
 - server-side token, invite, and stop routes
-- one Gemini Live Translate MLLM provider (`gemini-4-live-translate`): speech in, translated speech out; no separate STT, LLM, or TTS stage
+- one Gemini Live Translate MLLM provider (`gemini-4-live-translate`): speech in, translated speech out
 - pre-call target-language select and echo toggle, plus in-call, Source/Translation transcript, metrics, and connection-status UI
 
 ## Model Notes
@@ -49,11 +48,8 @@ This base recipe provides a copyable browser live-translation starter with:
 - `translate_to` is a vendor allow-list: `es fr ja pt zh ko hi ar de pt-BR pt-PT zh-CN zh-Hans cmn`. Other codes (for example `es-ES`, `en-US`, `ja-JP`, `de-DE`, `ko-KR`, `es-MX`, `spa`) close the session mid-stream with an opaque `1007`, so the route rejects them with `400`.
 - The model drops `system_instruction`, tools, and `media_resolution` while translating (a `1007` close is possible), so the route sends no prompt or greeting. It stays silent until the user speaks and ignores a prompt (it translates it instead).
 - There is no thinking level: the route rejects `thinking_level` with `400`. This demo does not send context updates.
-- Model IDs and the allow-list are controlled by the model vendor and may change.
 
 ## Baseline Implementation Guidance
-
-This demo adapts the `agora-gemini-mllm-nextjs` recipe, itself derived from the Agora Next.js quickstart. Use its source and progressive disclosure docs as the starting point for further customization.
 
 Do not recreate Agora ConvoAI integration from memory. Provider schemas, SDK builder fields, token behavior, and RTM event details can drift. For a new baseline implementation, follow [L1/L2/from_scratch_bootstrap.md](L1/L2/from_scratch_bootstrap.md) while copying verified patterns from this repo.
 

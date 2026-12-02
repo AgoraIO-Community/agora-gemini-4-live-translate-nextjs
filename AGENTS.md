@@ -1,6 +1,6 @@
 # Agent Development Guide
 
-This guide is for coding agents making changes in `agora-gemini-4-live-translate-nextjs`, a translate-only quickstart for `gemini-4-live-translate` (Live Translate). The conversational counterpart (`gemini-4-live`) is `agora-gemini-mllm-nextjs`.
+This guide is for coding agents making changes in `agora-gemini-4-live-translate-nextjs`, a translate-only quickstart for `gemini-4-live-translate` (Live Translate).
 
 ## How to Load
 
