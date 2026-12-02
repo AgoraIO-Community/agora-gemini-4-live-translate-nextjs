@@ -6,7 +6,7 @@ One `GeminiLive` provider handles audio in and translated audio out end to end; 
 
 > The `agora-agents` SDK routes `gemini-4-live-translate` to the right Agora endpoint and adds the required request headers from the model name, so this demo never sets a host URL or header itself. Language support and model behavior are controlled by Google and can change.
 
-Looking for a voice assistant that answers you, rather than translating? Use the conversational quickstart, [`agora-gemini-4-live-nextjs`](https://github.com/AgoraIO-Community/agora-gemini-4-live-nextjs) (`gemini-4-live`).
+Looking for a voice assistant that answers you, rather than translating? Use the conversational quickstart, [`agora-gemini-mllm-nextjs`](https://github.com/AgoraIO-Community/agora-gemini-mllm-nextjs) (`gemini-4-live`).
 
 ## How it works
 

@@ -22,7 +22,7 @@ stable_contracts:
 
 - Slug: `agora-gemini-4-live-translate-nextjs`
 - Name: Gemini 4 Live Translate for Next.js
-- Derived from: `agora-gemini-mllm-nextjs`. The conversational sibling is [`agora-gemini-4-live-nextjs`](https://github.com/AgoraIO-Community/agora-gemini-4-live-nextjs).
+- Derived from: `agora-gemini-mllm-nextjs`. The conversational sibling is [`agora-gemini-mllm-nextjs`](https://github.com/AgoraIO-Community/agora-gemini-mllm-nextjs).
 - Repository: https://github.com/AgoraIO-Community/agora-gemini-4-live-translate-nextjs
 - SDK: `agora-agents` 2.16.1 (npm).
 
