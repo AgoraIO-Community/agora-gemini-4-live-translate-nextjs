@@ -26,8 +26,7 @@ model name; the route sets none of them.
   the session mid-stream with an opaque `1007`.
 
 The route uses `DEFAULT_AGENT_UID`, shared with the browser client. It sends
-the SDK's GA Gemini MLLM `/join` body, identical to `models/gemini-3.8-live`
-apart from the model:
+the SDK's GA Gemini MLLM `/join` body:
 
 - `properties`: `advanced_features` `{ enable_mllm: true, enable_rtm: true }`,
   `agent_rtc_uid`, `channel`, `mllm`, `parameters` `{ audio_scenario: "default", data_channel: "rtm", enable_metrics: true, enable_error_message: true }`,
