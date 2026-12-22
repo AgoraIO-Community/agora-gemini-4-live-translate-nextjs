@@ -28,7 +28,7 @@ Build or run a Next.js app that translates speech live. The browser joins an Ago
 | --- | --- |
 | Slug | `agora-gemini-4-live-translate-nextjs` |
 | Repository | https://github.com/AgoraIO-Community/agora-gemini-4-live-translate-nextjs |
-| Agent SDK | `agora-agents` 2.16.1 (npm, pinned) |
+| Agent SDK | `agora-agents` `^3.0.0` (npm; v3 platform, `https://agents.api.agora.io`) |
 | Model | `gemini-4-live-translate` |
 | Data channel | RTM (transcripts, state, metrics, errors) |
 
@@ -37,7 +37,7 @@ Build or run a Next.js app that translates speech live. The browser joins an Ago
 - Node.js 22 or newer (`.nvmrc` says 24) and pnpm 10 or newer. The scripts refuse to run under npm or yarn.
 - Next.js 16 (App Router), React 19, TypeScript 5.
 - Browser SDKs: `agora-rtc-sdk-ng`, `agora-rtc-react`, `agora-rtm`, `agora-agent-client-toolkit` 2.10.0, `agora-agent-uikit` 1.1.0.
-- Server packages: `agora-agents` 2.16.1 and `agora-token`.
+- Server package: `agora-agents` 3.0.0+ (`generateClientToken` replaces `agora-token` for the browser token).
 - An Agora project with an App ID and App Certificate (Agora Console).
 - A Google API key with Gemini Live access.
 
@@ -88,7 +88,7 @@ Flow:
 
 Key files:
 
-- [app/api/generate-agora-token/route.ts](../../app/api/generate-agora-token/route.ts): RTC and RTM token (`RtcTokenBuilder.buildTokenWithRtm`, 1 hour).
+- [app/api/generate-agora-token/route.ts](../../app/api/generate-agora-token/route.ts): RTC and RTM client token (`generateClientToken`, 1 hour).
 - [app/api/invite-agent/route.ts](../../app/api/invite-agent/route.ts): validation and agent construction.
 - [app/api/stop-conversation/route.ts](../../app/api/stop-conversation/route.ts): stops the agent; an agent that is already stopping or gone counts as success.
 - [lib/gemini-translate.ts](../../lib/gemini-translate.ts): model ID, language allow-list, default language and labels. Client-safe, so it must not import `agora-agents`.
@@ -100,49 +100,46 @@ Key files:
 
 ## How the agent is configured
 
-`app/api/invite-agent/route.ts` builds the agent from the SDK. The model is `GeminiLiveModels.Live4Translate`; the SDK picks the endpoint and request headers from the model name, so the route sets no URL, voice or header.
+`app/api/invite-agent/route.ts` builds the agent from the SDK. The model is `GeminiLiveModels.Live4Translate`; the SDK starts an ephemeral session and adds the `agora-feature: gemini` header from the model name, so the route sets no URL, voice or header.
 
 ```typescript
 const MODEL = GeminiLiveModels.Live4Translate;
 
-const agent = new Agent({
-  client,
-  parameters: {
-    data_channel: 'rtm',
-    enable_error_message: true, // emits AGENT_ERROR payloads
-    enable_metrics: true, // emits AGENT_METRICS latency payloads
-  },
-})
-  .withAdvancedFeatures({ enable_rtm: true })
-  .withMllm(
-    new GeminiLive({
-      apiKey: requireEnv('GOOGLE_API_KEY'),
-      model: MODEL,
-      translateTo: translate_to ?? DEFAULT_TRANSLATE_TO,
-      echoTargetLanguage: echo_target_language ?? false,
-      transcribeAgent: true,
-      transcribeUser: true,
-    }),
-  );
+const client = new AgoraClient({ appId, appCertificate }); // https://agents.api.agora.io
+
+// No instructions or greeting: the translate model ignores a prompt and never greets.
+const agent = new Agent({ client }).withMllm(
+  new GeminiLive({
+    apiKey: requireEnv('GOOGLE_API_KEY'),
+    model: MODEL,
+    translateTo: translate_to ?? DEFAULT_TRANSLATE_TO,
+    echoTargetLanguage: echo_target_language ?? false,
+    transcribeAgent: true,
+    transcribeUser: true,
+  }),
+);
 
 const session = agent.createSession({
   channel: channel_name,
   agentUid,
   remoteUids: [requester_id],
+  maxDuration: 3600,       // seconds; replaces v2 expiresIn
+  audioScenario: 'chorus', // transport.audio_scenario
 });
-const agentId = await session.start();
+const sessionId = await session.start(); // returned to the browser as agent_id
 ```
+
+The SDK starts an ephemeral v3 session (`POST /v1/projects/{appid}/sessions/ephemeral` on `https://agents.api.agora.io`) and adds `agora-feature: gemini`. The body is `agent { pipeline { mode: "realtime", mllm } }` (no `instructions` or `greeting`), `transport { type: "rtc", channel, uid, subscribe_uids, token, audio_scenario: "chorus" }` and `lifecycle { max_duration_ms: 3600000 }`. `mllm` is `{ vendor: "gemini", model: "gemini-4-live-translate", credential: { mode: "byok", fields: { api_key } }, params: { voice: "Puck", translate_to, echo_target_language, transcribe_agent, transcribe_user } }`. No `asr`, `llm` or `tts`. v3 always delivers transcripts, state, metrics and errors over RTM, so there are no `parameters` or `advanced_features`.
 
 - `translateTo` is the target language. Default `es`, restricted to the allow-list in `lib/gemini-translate.ts`.
 - `echoTargetLanguage` makes the agent speak back input that is already in the target language. Default `false`.
 - `transcribeAgent` and `transcribeUser` are the only source of transcript events for the browser.
-- The client is created with `Area.US`. Change it to `Area.EU` or `Area.AP` for other regions.
 - There is no system prompt, greeting or thinking level.
 
 Server API contract:
 
 - `GET /api/generate-agora-token?uid=<int>&channel=<name>` returns `{ token, uid, channel }`. Both query parameters are optional; a random UID and channel name are generated when they are missing.
-- `POST /api/invite-agent` takes `{ requester_id, channel_name, translate_to?, echo_target_language?, model? }` and returns `{ agent_id, create_ts, state: "RUNNING" }`.
+- `POST /api/invite-agent` takes `{ requester_id, channel_name, translate_to?, echo_target_language?, model? }` and returns `{ agent_id, create_ts, state }` (`agent_id` is the v3 session ID, `state` the SDK session status). A channel over 64 bytes, a `requester_id` over 2147483647 or an SDK validation error (`V3ValidationError`) returns `400`.
   - `requester_id` and `channel_name` are required (`400` if missing).
   - `translate_to` must be on the allow-list (`400` otherwise).
   - `echo_target_language` must be a boolean (`400` otherwise).
@@ -156,7 +153,6 @@ Server API contract:
 - Target languages: edit `TRANSLATE_TO_CODES` and `TRANSLATE_TO_LABELS` in `lib/gemini-translate.ts`. The UI select and the route validation both read this list. Only add codes the vendor accepts.
 - Default language: edit `DEFAULT_TRANSLATE_TO` in `lib/gemini-translate.ts`; `components/LandingPage.tsx` uses it as the initial selection.
 - Echo default: change `echo_target_language ?? false` in `app/api/invite-agent/route.ts`, and the initial `echoTargetLanguage` state in `components/LandingPage.tsx` so the UI matches.
-- Region: change `Area.US` in `app/api/invite-agent/route.ts` and `app/api/stop-conversation/route.ts` together.
 - Port: `pnpm dev` takes Next.js defaults (for example `pnpm dev -p 4000`). `pnpm start` reads `PORT`.
 - UI: edit `components/QuickstartPreCallCard.tsx`, `components/TranslateOptions.tsx`, `components/QuickstartTranscriptPanel.tsx`, `components/QuickstartPipelineMetrics.tsx` and `components/QuickstartConversationLayout.tsx`.
 - Anything in the agent request body: edit `app/api/invite-agent/route.ts`, then update the exact key-set assertions in `scripts/verify-api-contracts.ts`.
@@ -184,12 +180,12 @@ Optional live check: `node --import tsx scripts/live-gemini-smoke.ts` starts and
 - Do not add a prompt, greeting, tools or `media_resolution`. The model ignores a prompt (it translates it) and speaks no greeting. A translating session can close with `1007` on `instructions`, tools or `media_resolution`. The agent stays silent until the user speaks.
 - There is no thinking level, so `thinking_level` returns `400`.
 - `GOOGLE_API_KEY` is required. Without it the invite route returns `500`. Without the Agora variables, all three routes return `500`.
-- Metrics only arrive because the request enables MLLM through `advanced_features.enable_mllm` (set by the SDK) and does not send `mllm.enable`. Do not add `mllm.enable`, or the latency chips stay empty. The chips show the latest `mllm` and `llm` metrics.
-- Keep `RtcTokenBuilder.buildTokenWithRtm`. An RTC-only token breaks RTM login and transcripts.
+- v3 always delivers transcripts, state, metrics and errors over RTM; there are no `parameters` or `advanced_features` to set. The chips show the latest `mllm` and `llm` metrics.
+- Keep `generateClientToken` (RTC + RTM). An RTC-only token breaks RTM login and transcripts.
 - Keep `DEFAULT_AGENT_UID` the same in the invite route and the browser.
 - Keep the `isReady` guard in `components/ConversationComponent.tsx`. Removing it double-initializes join and microphone under React StrictMode. Do not call `client.leave()` or close the microphone track manually; the hooks own that cleanup.
 - Keep the remap of toolkit `uid="0"` to the local UID and keep `INTERRUPTED` turns in the message list. Otherwise user turns render as agent turns and the transcript may not open on the first interrupted turn.
-- Stop must go through the stop route's SDK helper. The client-level `stopAgent` does not reach these agents, so do not hand-roll the host or `agora-feature` header. Use `createPreviewRoute(client, [PreviewFeatures.Gemini]).agents.stop`.
+- Stop by session ID with `client.sessions.stop({ agentSessionId })` (v3 `sessions/{id}:stop`); it needs no `agora-feature` header. 404 `TaskNotFound` and 409 `TaskNotRunning`/`TaskConflict` count as already stopped.
 - Keep `TRANSLATE_MODEL` in `lib/gemini-translate.ts` equal to `GeminiLiveModels.Live4Translate`; `verify:api` asserts this.
 
 ## Related docs

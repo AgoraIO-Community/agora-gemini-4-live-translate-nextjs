@@ -1,10 +1,4 @@
-import {
-  AgoraClient,
-  Area,
-  createPreviewRoute,
-  generateConvoAIToken,
-  PreviewFeatures,
-} from 'agora-agents';
+import { AgoraClient } from 'agora-agents';
 import { NextRequest } from 'next/server';
 
 process.loadEnvFile('.env.local');
@@ -24,11 +18,7 @@ async function main() {
 
   const { POST: invite } = await import('../app/api/invite-agent/route');
   const { POST: stop } = await import('../app/api/stop-conversation/route');
-  const client = new AgoraClient({ area: Area.US, appId, appCertificate });
-  const route = createPreviewRoute(client, [PreviewFeatures.Gemini]);
-  const token = generateConvoAIToken({
-    appId, appCertificate, channelName: 'stop', uid: 0,
-  });
+  const client = new AgoraClient({ appId, appCertificate });
 
   // Starts real agents and incurs usage: run only when live testing is intended.
   for (const [model, extra] of [
@@ -53,12 +43,10 @@ async function main() {
       process.stdout.write(`${model}: START accepted; agent ID returned\n`);
 
       await new Promise((resolve) => setTimeout(resolve, 6000));
-      const info = await route.agents.get(
-        { appid: appId, agentId },
-        { headers: { Authorization: `agora token=${token}` } },
-      );
+      // agent_id is the v3 session ID; reading it needs no feature header.
+      const info = await client.sessions.get({ agentSessionId: agentId });
       process.stdout.write(`${model}: GET status: ${info.status ?? 'unknown'}\n`);
-      if (info.status !== 'RUNNING') throw new Error(`${model}: Agent did not remain RUNNING`);
+      if (info.status !== 'running') throw new Error(`${model}: Session did not remain running`);
     } finally {
       if (agentId) {
         const response = await stop(new Request('http://localhost/api/stop-conversation', {

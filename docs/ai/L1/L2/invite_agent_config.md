@@ -9,11 +9,7 @@ constructs `AgoraClient` and an `Agent` with one `GeminiLive` provider. There is
 no separate STT, LLM, or TTS stage.
 
 The model is fixed to `GeminiLiveModels.Live4Translate` (`gemini-4-live-translate`).
-It follows the SDK's GA Gemini MLLM path: the SDK supplies
-`advanced_features.enable_mllm` (never `mllm.enable`), the URL
-(`https://generativelanguage.googleapis.com`), the `Puck` voice, the default
-`audio_scenario`, and picks the host and `agora-feature: gemini` header from the
-model name; the route sets none of them.
+The SDK supplies the `Puck` voice and the `agora-feature: gemini` header; the route sets no URL, voice or header.
 
 - `translateTo` (allow-list, default `es`) and `echoTargetLanguage` (default
   `false`) are the only model options. No prompt, greeting, or thinking level:
@@ -25,30 +21,15 @@ model name; the route sets none of them.
   in `lib/gemini-translate.ts` returns `400`. Off-list codes would otherwise close
   the session mid-stream with an opaque `1007`.
 
-The route uses `DEFAULT_AGENT_UID`, shared with the browser client. It sends
-the SDK's GA Gemini MLLM `/join` body:
+The route uses `DEFAULT_AGENT_UID`, shared with the browser client.
+The SDK starts an ephemeral v3 session (`POST /v1/projects/{appid}/sessions/ephemeral` on `https://agents.api.agora.io`) and adds `agora-feature: gemini`. The body is `agent { pipeline { mode: "realtime", mllm } }` (no `instructions` or `greeting`), `transport { type: "rtc", channel, uid, subscribe_uids, token, audio_scenario: "chorus" }` and `lifecycle { max_duration_ms: 3600000 }`. `mllm` is `{ vendor: "gemini", model: "gemini-4-live-translate", credential: { mode: "byok", fields: { api_key } }, params: { voice: "Puck", translate_to, echo_target_language, transcribe_agent, transcribe_user } }`. No `asr`, `llm` or `tts`. v3 always delivers transcripts, state, metrics and errors over RTM, so there are no `parameters` or `advanced_features`.
 
-- `properties`: `advanced_features` `{ enable_mllm: true, enable_rtm: true }`,
-  `agent_rtc_uid`, `channel`, `mllm`, `parameters` `{ audio_scenario: "default", data_channel: "rtm", enable_metrics: true, enable_error_message: true }`,
-  `remote_rtc_uids`, `token`. No `asr`, `llm`, or `tts`.
-- `mllm`: `vendor`, `url`, `api_key`, `params` (no `greeting_message`).
-  `params`: `model`, `voice`, `transcribe_agent`, `transcribe_user`,
-  `translate_to`, `echo_target_language` (no `instructions`, no `thinking_level`).
-- Recipe additions (same as the original recipe): RTM
-  (`enable_rtm`, `data_channel`), the `transcribe_*` flags, and
-  `enable_metrics`/`enable_error_message` for the latency chips and error panel,
-  and the two Live Translate params.
-  Removed: `idle_timeout`, `enable_string_uid`,
-  `language_codes`, `turn_detection`, `failure_message`, `enable_tools`.
-  `audio_scenario` and `enable_mllm` are SDK defaults, not recipe additions.
-- No `mllm.enable`. When it is in the body, alone or alongside `enable_mllm`,
-  RTM `message.metrics` never arrive (live A/B tested), so the latency chips stay empty. The SDK never sends it.
-
-The session binds to the
-requester's RTC channel; `/api/stop-conversation` stops it by agent ID through
-`createPreviewRoute(client, [PreviewFeatures.Gemini])`.
+Session options: `maxDuration: 3600` (seconds, `lifecycle.max_duration_ms`) and
+`audioScenario: 'chorus'`. `/api/stop-conversation` stops the session by ID with
+`client.sessions.stop` (no feature header); 404 and 409 `TaskNotRunning` count as
+already stopped.
 
 Verify the request shape with `TMPDIR=/private/tmp pnpm run verify:api`.
 With credentials, `TMPDIR=/private/tmp pnpm node --import tsx
-scripts/live-gemini-smoke.ts` starts translate agents, checks `RUNNING`,
-and stops them.
+scripts/live-gemini-smoke.ts` starts translate agents, checks the session is `running`
+(`client.sessions.get`), and stops them.

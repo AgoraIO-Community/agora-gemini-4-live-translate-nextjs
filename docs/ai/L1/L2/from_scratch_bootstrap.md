@@ -27,7 +27,7 @@ Implement these pieces in order:
 
 1. Create a Next.js App Router project with React, TypeScript, Tailwind, and the Agora dependencies from `package.json`.
 2. Add `.env.local.example` with `NEXT_PUBLIC_AGORA_APP_ID`, `NEXT_AGORA_APP_CERTIFICATE`, `GOOGLE_API_KEY`.
-3. Implement `GET /api/generate-agora-token` with `RtcTokenBuilder.buildTokenWithRtm`; return `{ token, uid, channel }` and replace invalid or zero UIDs.
+3. Implement `GET /api/generate-agora-token` with `generateClientToken` from `agora-agents`; return `{ token, uid, channel }` and replace invalid or zero UIDs.
 4. Implement `POST /api/invite-agent` with `AgoraClient`, `Agent`, a single `GeminiLive` voice provider, RTM enabled, metrics enabled, and `{ requester_id, channel_name }` input.
 5. Implement `POST /api/stop-conversation` with idempotent already-stopping/not-found handling.
 6. Implement `LandingPage` to fetch token, start the agent, log into RTM, subscribe to the channel, mount the conversation, renew tokens, and log out RTM on end.
@@ -37,7 +37,7 @@ Implement these pieces in order:
 
 ## Required Copy-Forward Invariants
 
-- Token generation uses `RtcTokenBuilder.buildTokenWithRtm`, not an RTC-only builder.
+- Token generation uses `generateClientToken` (RTC + RTM), not an RTC-only builder.
 - The browser never receives `NEXT_AGORA_APP_CERTIFICATE`.
 - `LandingPage` creates/logs in/subscribes/logs out the RTM client.
 - `ConversationComponent` waits for `isReady && joinSuccess` before `AgoraVoiceAI.init`.

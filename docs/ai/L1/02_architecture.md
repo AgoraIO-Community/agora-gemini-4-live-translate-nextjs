@@ -20,7 +20,7 @@ Browser UI (LandingPage + ConversationComponent)
   -> POST /api/stop-conversation
 
 Next.js API routes
-  -> agora-token (RtcTokenBuilder.buildTokenWithRtm)
+  -> agora-agents (generateClientToken: RTC + RTM)
   -> agora-agents (start/stop managed agent)
 
 Agora Cloud
@@ -31,7 +31,7 @@ Agora Cloud
 ## Start Sequence
 
 1. UI fetches RTC+RTM token and channel.
-2. UI invites the translate agent (`translate_to`, `echo_target_language`) and initializes RTM in parallel. The route always uses `GeminiLiveModels.Live4Translate`; the SDK routes the model to the correct host with the `agora-feature: gemini` header. Stop uses the SDK route helper with the same feature.
+2. UI invites the translate agent (`translate_to`, `echo_target_language`) and initializes RTM in parallel. The route always uses `GeminiLiveModels.Live4Translate`; the SDK starts an ephemeral v3 session on `https://agents.api.agora.io` with the `agora-feature: gemini` header. Stop uses `client.sessions.stop` (no feature header).
 3. UI mounts conversation view.
 4. `useJoin` connects RTC once `isReady` guard passes.
 5. `AgoraVoiceAI.init()` subscribes transcript/state/metrics streams.

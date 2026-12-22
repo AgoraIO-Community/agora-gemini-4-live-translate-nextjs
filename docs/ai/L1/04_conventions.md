@@ -23,7 +23,8 @@
 
 ## Token and RTM Contract
 
-- Token route must use `RtcTokenBuilder.buildTokenWithRtm`.
+- Token route must use `generateClientToken` from `agora-agents` (RTC + RTM, no Conversational AI REST privilege).
+- Invite route returns `400` for SDK validation errors (`V3ValidationError`) and for over-limit RTC input (channel > 64 bytes, `requester_id` > 2147483647).
 - RTC-only token builders break RTM login/subscription.
 - Renewal flow independently mints RTC and RTM tokens while keeping shared channel.
 

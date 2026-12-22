@@ -29,9 +29,9 @@ The sections below (Start Here, Patterns, Anti-Patterns, etc.) remain the canoni
 - Messaging: `agora-rtm` for transcripts, agent state, metrics, and error events
 - Toolkit core: `agora-agent-client-toolkit` for `AgoraVoiceAI`, transcript helpers, and turn status
 - UI components: `agora-agent-uikit` for visualizer, transcript, and mic controls
-- Server SDK: `agora-agents` for managed agent session startup. Installed from npm at exact version `2.16.1`.
+- Server SDK: `agora-agents` `^3.0.0` (v3 platform, `https://agents.api.agora.io`) for session startup and the browser token. The v2 recipe lives on the `v2` branch.
 - API routes: token generation, agent invite, chat, and stop routes live in `app/api`
-- Agent config: translate-only. The route always uses `GeminiLiveModels.Live4Translate` (`gemini-4-live-translate`). The pre-call card shows a target-language select limited to the vendor allow-list (default `es`) and an echo toggle; the route sends them as `translateTo` -> `mllm.params.translate_to` and `echoTargetLanguage` -> `mllm.params.echo_target_language`. No greeting, no system prompt, no thinking level: an optional request `model` other than `gemini-4-live-translate`, or any `thinking_level`, returns 400. The model follows the SDK's GA Gemini MLLM path, so the SDK supplies `advanced_features.enable_mllm` (never `mllm.enable`, which suppresses RTM `message.metrics`), the default URL, `Puck` voice, and audio scenario, and picks the host and `agora-feature: gemini` header from the model name. GOOGLE_API_KEY is required.
+- Agent config: translate-only. The route always uses `GeminiLiveModels.Live4Translate` (`gemini-4-live-translate`). The pre-call card shows a target-language select limited to the vendor allow-list (default `es`) and an echo toggle; the route sends them as `translateTo` -> `mllm.params.translate_to` and `echoTargetLanguage` -> `mllm.params.echo_target_language`. No greeting, no system prompt, no thinking level: an optional request `model` other than `gemini-4-live-translate`, or any `thinking_level`, returns 400. The model follows an ephemeral v3 session: the SDK supplies the `Puck` voice and adds the `agora-feature: gemini` header from the model name. The session sets `maxDuration: 3600` and `audioScenario: 'chorus'`. Stop uses `client.sessions.stop` (no feature header); 404 and 409 `TaskNotRunning` count as already stopped. GOOGLE_API_KEY is required.
 
 ## Supported Modes
 
@@ -57,7 +57,7 @@ The sections below (Start Here, Patterns, Anti-Patterns, etc.) remain the canoni
 ## Key Files
 
 - `app/api/generate-agora-token/route.ts`: issues RTC + RTM tokens for the browser user.
-- `app/api/invite-agent/route.ts`: starts the managed agent session; edit here for translate changes. Keep the body to the SDK's GA Gemini MLLM body plus the recipe additions; `verify:api` asserts exact key sets.
+- `app/api/invite-agent/route.ts`: starts the managed agent session; edit here for translate changes. Keep the v3 start body minimal (the translate model, the two translate params, the transcribe flags); `verify:api` asserts exact key sets.
 - `app/api/stop-conversation/route.ts`: stops the agent session.
 - `components/LandingPage.tsx`: session bootstrap, RTM setup, provider wiring, and conversation lifecycle.
 - `components/ConversationComponent.tsx`: RTC join, mic publication, `AgoraVoiceAI` init, transcript state, and renewals.
@@ -121,14 +121,14 @@ useEffect(() => {
 
 ### Tokens and Styling
 
-- RTM token access must come from `RtcTokenBuilder.buildTokenWithRtm`; a standard RTC-only token does not grant RTM access.
+- RTM token access must come from `generateClientToken` (RTC + RTM, no Conversational AI REST privilege); a standard RTC-only token does not grant RTM access.
 - Tailwind must scan uikit classes with `./node_modules/agora-agent-uikit/dist/**/*.{js,mjs}` in `tailwind.config.ts`.
 
 ## Working Rules
 
 - Prefer the smallest change that keeps the quickstart copyable and production-style.
 - Keep RTC client creation StrictMode-safe with `useRef`, not `useMemo`.
-- Keep token generation on `RtcTokenBuilder.buildTokenWithRtm`.
+- Keep token generation on `generateClientToken`.
 - Keep transcript UID remapping aligned with the toolkit sentinel behavior.
 - Require GOOGLE_API_KEY for Gemini MLLM sessions.
 - Never hand-roll host URLs, voices, or `agora-feature` headers; let the SDK route Gemini 4 Live models.
@@ -174,8 +174,8 @@ pnpm run build
 - Do not call `localMicrophoneTrack.close()` manually; it breaks hook ownership.
 - Do not remove the `isReady` guard.
 - Do not set `reactStrictMode: false` as a workaround.
-- Do not add extra keys to the `/join` body (`idle_timeout`, `enable_tools`, `turn_detection`), and do not override the SDK defaults (`advanced_features.enable_mllm`, URL, voice, `audio_scenario`) and never add `mllm.enable` (it stops RTM `message.metrics` from arriving); the only additions kept are RTM, the `transcribe_*` flags, `enable_metrics`/`enable_error_message` (same as the original recipe), and the two Live Translate params. `asr`, `llm`, and `tts` must never appear.
-- Do not replace `RtcTokenBuilder.buildTokenWithRtm` with an RTC-only token builder.
+- Do not add extra keys to the v3 start body (`idle_timeout`, `turn_detection`, `instructions`, `greeting`, v2 `parameters` or `advanced_features`), and do not override the SDK defaults (URL, voice). `asr`, `llm`, and `tts` must never appear.
+- Do not replace `generateClientToken` with an RTC-only token builder.
 - All agent-facing guidance belongs in `AGENTS.md`.
 - Do not send locale-style `translate_to` codes such as `es-ES`, `en-US`, or `es-MX`; the vendor closes the session mid-stream with an opaque `1007`.
 - Do not send `thinking_level`, a prompt, a greeting, or tools; translating sessions drop or reject them (a `1007` close is possible), and a greeting is never spoken.

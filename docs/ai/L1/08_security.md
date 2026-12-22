@@ -20,7 +20,8 @@
 - Tokens expire (default 1 hour).
 - Token endpoint allows caller-provided UID/channel but still uses server secret signing.
 - Renewal flow requests new RTC/RTM tokens near expiry.
-- RTM capability is required and intentionally embedded by `buildTokenWithRtm`.
+- RTM capability is required and intentionally embedded by `generateClientToken`. The browser token carries RTC and RTM only, with no Conversational AI REST privilege.
+- Over-limit channel (> 64 bytes) or uid (> 2147483647) input is rejected with `400` before signing.
 
 ## Input Validation and Failure Handling
 
