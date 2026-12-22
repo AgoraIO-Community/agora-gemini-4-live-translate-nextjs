@@ -20,7 +20,7 @@ Target file: `app/api/invite-agent/route.ts`.
 Typical edits:
 
 - Model mapping, `translateTo`, and `echoTargetLanguage` on the single `GeminiLive` provider.
-- The route sends the SDK's GA Gemini MLLM body (`advanced_features.enable_mllm`, never `mllm.enable`; default URL, `Puck` voice, `parameters.audio_scenario: "default"`) plus RTM, the transcribe flags, and `translate_to` / `echo_target_language` (no greeting, prompt, VAD, idle timeout, or `parameters` beyond the SDK default `audio_scenario` and `data_channel`, `enable_metrics`, `enable_error_message`). There is no thinking level; the route rejects it with `400`. Any addition is an extra key; update the exact key-set assertions in `scripts/verify-api-contracts.ts` with it.
+- The route starts an ephemeral v3 session with `agent.pipeline { mode: "realtime", mllm }` and no `instructions` or `greeting`. `mllm` is vendor `gemini`, model `gemini-4-live-translate`, a BYOK `GOOGLE_API_KEY` (`credential.mode: "byok"`) and `params` with the SDK's `Puck` voice, `translate_to`, `echo_target_language`, `transcribe_agent` and `transcribe_user`. The session adds `transport.audio_scenario: "chorus"` and `lifecycle.max_duration_ms: 3600000`. There are no `parameters` or `advanced_features` (no `enable_mllm`, `data_channel`, `enable_metrics` or `enable_error_message`), VAD override or idle timeout: v3 always delivers transcripts, state, metrics and errors over RTM. See `docs/ai/L1/L2/invite_agent_config.md` for the full body. There is no thinking level; the route rejects it with `400`. Any addition is an extra key; update the exact key-set assertions in `scripts/verify-api-contracts.ts` with it.
 
 Validation path:
 
