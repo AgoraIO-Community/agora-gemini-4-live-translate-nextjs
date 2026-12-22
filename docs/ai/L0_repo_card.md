@@ -1,6 +1,6 @@
 # agora-gemini-4-live-translate (Next.js) — Repo Card
 
-> Translate-only quickstart for the Gemini Live Translate model (`gemini-4-live-translate`): speak and hear it translated. Uses the published `agora-agents` 2.16.1 SDK.
+> Translate-only quickstart for the Gemini Live Translate model (`gemini-4-live-translate`): speak and hear it translated. Uses the `agora-agents` v3 SDK (3.0.0) on the Conversational AI v3 platform.
 
 ## Identity
 
@@ -14,7 +14,7 @@
 | Recipe Role | base |
 | Recipe Version | 0.1.0 |
 | Recipe Status | experimental |
-| Last Reviewed | 2026-12-02 |
+| Last Reviewed | 2026-12-22 |
 
 ## L1 — Summaries
 

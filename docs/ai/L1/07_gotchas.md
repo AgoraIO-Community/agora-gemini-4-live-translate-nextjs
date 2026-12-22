@@ -24,7 +24,7 @@
 - A translating session also closes with `1007` on `system_instruction`, tools, or `media_resolution`; the extension omits them, so prompts/tools would silently do nothing. A `greeting_message` is not spoken either (live-tested), so the route sends neither.
 - The translate model has no thinking level; the route returns `400` for any `thinking_level`, and for a `model` other than `gemini-4-live-translate`.
 - The transcript labels user turns **Source** and agent turns **Translation** (`QuickstartTranscriptPanel`).
-- Stop is a separate stateless request. The SDK client-level `stopAgent(agentId)` does not reach Gemini 4 Live agents, so the stop route uses the SDK's `createPreviewRoute(client, [PreviewFeatures.Gemini])`. Do not hand-roll the host URL or `agora-feature` header.
+- Stop is a separate stateless request by session ID: `client.sessions.stop({ agentSessionId })` (v3 `sessions/{id}:stop`). It needs no feature header. 404 `TaskNotFound` and 409 `TaskNotRunning`/`TaskConflict` count as already stopped. Do not hand-roll the host URL or `agora-feature` header.
 
 ## Frontend Lifecycle Pitfalls
 
@@ -41,7 +41,7 @@
 ## Fast Triage Checklist
 
 1. Run `agora project doctor --deep`.
-2. Verify token route still uses `buildTokenWithRtm`.
+2. Verify token route still uses `generateClientToken`.
 3. Check `uid="0"` remap path.
 4. Check `isReady` guard and hook ownership constraints.
 5. Inspect connection issues panel for RTM/SAL/agent error signals.

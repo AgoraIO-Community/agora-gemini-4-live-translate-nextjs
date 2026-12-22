@@ -1,6 +1,6 @@
 # agora-gemini-4-live-translate
 
-A Next.js demo of live speech-to-speech translation with Gemini 4 Live Translate (`gemini-4-live-translate`) on Agora Conversational AI Engine. You speak in your language, the agent speaks the translation back, and the transcript shows your speech next to the translated text.
+A Next.js demo of live speech-to-speech translation with Gemini 4 Live Translate (`gemini-4-live-translate`) on Agora Conversational AI Engine, using the v3 platform (`https://agents.api.agora.io`) through `agora-agents` 3.0.0. Each session is an early access ephemeral session; the SDK adds the `agora-feature: gemini` header. The v2 version is on the [`v2` branch](https://github.com/AgoraIO-Community/agora-gemini-4-live-translate-nextjs/tree/v2). You speak in your language, the agent speaks the translation back, and the transcript shows your speech next to the translated text.
 
 ## Requirements
 

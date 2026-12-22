@@ -32,7 +32,7 @@ agora project doctor --deep
 
 The agent UID is a constant in demo code. The model is fixed to `gemini-4-live-translate`; there is no greeting, so the agent waits for the user to speak. The pre-call UI shows a target-language select (allow-list, default `es`) and an echo toggle.
 
-`agora-agents` is installed from npm at the exact version `2.16.1`.
+`agora-agents` is installed from npm as `^3.0.0` (the v3 platform; the lockfile resolves 3.0.0).
 
 ## Primary Commands
 
@@ -79,7 +79,7 @@ Requires env/project binding:
 | Symptom | Probable Cause | First Check | Fix Path |
 | --- | --- | --- | --- |
 | Agent never joins | Invite route or credential mismatch | `pnpm run doctor` and invite route logs | Verify the three secrets and invite payload |
-| Transcript missing | RTM token capability missing | Token route implementation | Ensure `buildTokenWithRtm` remains unchanged |
+| Transcript missing | RTM token capability missing | Token route implementation | Ensure `generateClientToken` remains unchanged |
 | `verify` fails at doctor | Project not bound | `agora project use` output | Re-bind project and rewrite `.env.local` |
 | Mic publishes but no agent response | Agent start failed | UI warning (`agentJoinError`) | Inspect `/api/invite-agent` response |
 

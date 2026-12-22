@@ -1,25 +1,16 @@
 import { NextResponse } from 'next/server';
-import { AgoraClient, Area, createPreviewRoute, generateConvoAIToken, PreviewFeatures } from 'agora-agents';
+import { AgoraClient, V3Error } from 'agora-agents';
 import { StopConversationRequest } from '@/types/conversation';
 
-function isAgentAlreadyStoppingOrStopped(error: unknown): boolean {
-  if (!error || typeof error !== 'object') return false;
-
-  const maybeErr = error as {
-    statusCode?: number;
-    body?: { detail?: string; reason?: string };
-    message?: string;
-  };
-
-  const statusCode = maybeErr.statusCode;
-  const reason = maybeErr.body?.reason?.toLowerCase();
-  const detail = maybeErr.body?.detail?.toLowerCase() ?? maybeErr.message?.toLowerCase() ?? '';
-
-  if (statusCode === 404) return true;
-  if (reason === 'invalidrequest' && detail.includes('already in the process of shutting down')) {
-    return true;
-  }
-  return false;
+function isSessionAlreadyStoppingOrStopped(error: unknown): boolean {
+  if (!(error instanceof V3Error)) return false;
+  // 404 TaskNotFound: the session is gone. Any other 404 (for example an unknown project) is a real failure.
+  if (error.statusCode === 404) return !error.reason || error.reason === 'TaskNotFound';
+  // 409 TaskNotRunning / TaskConflict: the session already stopped or is stopping.
+  return (
+    error.statusCode === 409 &&
+    (error.reason === 'TaskNotRunning' || error.reason === 'TaskConflict')
+  );
 }
 
 export async function POST(request: Request) {
@@ -42,28 +33,14 @@ export async function POST(request: Request) {
       );
     }
 
-    // A stateless stop must reach the same endpoint the agent was started on.
-    // The SDK's createPreviewRoute supplies the matching host and header for
-    // Gemini 4 Live agents.
-    const client = new AgoraClient({
-      area: Area.US,
-      appId,
-      appCertificate,
-    });
-    const route = createPreviewRoute(client, [PreviewFeatures.Gemini]);
-    const token = generateConvoAIToken({
-      appId,
-      appCertificate,
-      channelName: 'stop',
-      uid: 0,
-    });
+    const client = new AgoraClient({ appId, appCertificate });
     try {
-      await route.agents.stop(
-        { appid: appId, agentId: agent_id },
-        { headers: { Authorization: `agora token=${token}` } },
-      );
+      // agent_id carries the session ID returned by /api/invite-agent. Early
+      // access sessions need no agora-feature header after start, so this is
+      // the same POST /sessions/{id}:stop as for any session.
+      await client.sessions.stop({ agentSessionId: agent_id });
     } catch (error) {
-      if (isAgentAlreadyStoppingOrStopped(error)) {
+      if (isSessionAlreadyStoppingOrStopped(error)) {
         // Treat stop as idempotent: agent is already exiting (or gone).
         return NextResponse.json({ success: true, state: 'already-stopping' });
       }

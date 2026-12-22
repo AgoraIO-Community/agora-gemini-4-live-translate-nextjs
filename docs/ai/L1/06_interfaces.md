@@ -30,7 +30,7 @@ Body (`ClientStartRequest`):
 Success (`AgentResponse`):
 
 ```json
-{ "agent_id": "...", "create_ts": 1710000000, "state": "RUNNING" }
+{ "agent_id": "...", "create_ts": 1710000000, "state": "starting" }  // agent_id is the v3 session ID; state is the SDK session status
 ```
 
 The model is always `gemini-4-live-translate`. `model` is optional; any value
@@ -53,7 +53,7 @@ Responses:
 
 ## Event/Data Interfaces
 
-- RTM transcript, state, metrics, and error events consumed through the `AgoraVoiceAI` event emitter. The request sets `enable_metrics` and `enable_error_message`; metrics arrive only because the body enables MLLM with `advanced_features.enable_mllm` and has no `mllm.enable`.
+- RTM transcript, state, metrics, and error events consumed through the `AgoraVoiceAI` event emitter. v3 always delivers these over RTM; the request sets no `parameters` or `advanced_features`.
 - Raw RTM `message` event parsed as fallback for `message.error` and `message.sal_status` payloads.
 - `AGENT_METRICS` payloads displayed by `QuickstartPipelineMetrics`.
 
